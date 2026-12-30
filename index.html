@@ -103,6 +103,17 @@
       color: #666;
       margin-top: 2px;
     }
+    .notice-box {
+      background: #fffdf2;
+      border: 1px solid rgba(212, 175, 55, 0.7);
+      color: #6b5300;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      text-align: right;
+      line-height: 1.5;
+    }
     .items-list {
       max-height: 260px;
       overflow-y: auto;
@@ -223,13 +234,15 @@
       <input type="text" id="cartLink" placeholder="https://onelink.shein.com/..." />
     </div>
 
-    <button class="btn btn-primary" onclick="calculateCart()">احسب السعر</button>
+    <button id="calcBtn" class="btn btn-primary" onclick="calculateCart()">احسب السعر</button>
 
     <div id="resultSection" class="hidden">
       <div class="count-banner">
         عدد القطع: <span id="itemsCount">0</span> قطعة
         <small>إذا يوجد تكرار لقطعة معينة يتم تكرارها وعرضها هنا</small>
       </div>
+
+      <div id="parseNotice" class="notice-box hidden"></div>
 
       <div class="items-list" id="itemsList"></div>
 
@@ -269,7 +282,6 @@
     <button class="btn btn-outline" onclick="goTo('screen2')">العودة لتعديل السلة</button>
   </div>
 
-  <!-- نافذة سرية للأدمن فقط -->
   <div id="adminModal" class="modal hidden">
     <div class="modal-card">
       <h2 style="margin-top:0;">إعدادات الإدارة</h2>
@@ -285,35 +297,17 @@
         <label>سعر التوصيل (د.ع)</label>
         <input type="number" id="deliveryInput" />
       </div>
-      <button class="btn btn-primary" onclick="saveAdmin()">حفظ التعديلات</button>
+      <button id="saveAdminBtn" class="btn btn-primary" onclick="saveAdmin()">حفظ التعديلات</button>
       <button class="btn btn-outline" onclick="closeAdmin()">إلغاء</button>
     </div>
   </div>
 
   <script>
-    const ADMIN_PASS = 'Moga2001Moga';
+    const API_BASE = 'https://kachona.onrender.com';
+
     let rate = parseInt(localStorage.getItem('kachona_rate')) || 1500;
     let delivery = parseInt(localStorage.getItem('kachona_delivery')) || 5000;
     let finalTotal = 0;
-
-    let tapCount = 0;
-    let tapTimer = null;
-    function secretTap() {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        openAdmin();
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === '1') {
-        openAdmin();
-      }
-    });
 
     const sampleItems = [
       { name: 'قطعة 1 - جاكيت جلد نسائي', priceUsd: 18.0 },
@@ -336,6 +330,38 @@
       { name: 'قطعة 18 - ملمع شفاه وردي', priceUsd: 2.5 }
     ];
 
+    let tapCount = 0;
+    let tapTimer = null;
+    function secretTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAdmin();
+      }
+    }
+
+    async function loadConfigFromServer() {
+      try {
+        const res = await fetch(`${API_BASE}/api/config`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Number(data.rate) > 0) rate = Number(data.rate);
+        if (Number(data.delivery) >= 0) delivery = Number(data.delivery);
+        localStorage.setItem('kachona_rate', rate);
+        localStorage.setItem('kachona_delivery', delivery);
+      } catch {}
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadConfigFromServer();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        openAdmin();
+      }
+    });
+
     function formatIQD(num) {
       return Math.round(num).toLocaleString('en-US') + ' د.ع';
     }
@@ -344,11 +370,41 @@
         document.getElementById(s).classList.toggle('hidden', s !== id);
       });
     }
-    function calculateCart() {
+
+    async function calculateCart() {
       const link = document.getElementById('cartLink').value.trim();
       if (!link) {
         alert('الصقي رابط سلتج أولاً.');
         return;
+      }
+
+      const btn = document.getElementById('calcBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحساب...';
+
+      await loadConfigFromServer();
+
+      let noticeText = '';
+      try {
+        const res = await fetch(`${API_BASE}/api/parse-cart`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: link })
+        });
+        const data = await res.json();
+        if (!data.ok && data.message) {
+          noticeText = `${data.message} تم عرض قائمة تقديرية مؤقتة لحساب السعر.`;
+        }
+      } catch {
+        noticeText = 'السيرفر يصحى أو غير متاح حالياً، تم استخدام الإعدادات والقائمة المؤقتة.';
+      }
+
+      const noticeEl = document.getElementById('parseNotice');
+      if (noticeText) {
+        noticeEl.textContent = noticeText;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
       }
 
       const listEl = document.getElementById('itemsList');
@@ -377,7 +433,11 @@
       document.getElementById('showDelivery').textContent = formatIQD(delivery);
       document.getElementById('showTotal').textContent = formatIQD(finalTotal);
       document.getElementById('resultSection').classList.remove('hidden');
+
+      btn.disabled = false;
+      btn.textContent = 'احسب السعر';
     }
+
     function confirmCart() {
       const link = document.getElementById('cartLink').value.trim() || 'لم يُرفق رابط';
       const deposit = Math.max(15000, Math.round(finalTotal * 0.25));
@@ -388,24 +448,50 @@
       document.getElementById('waLink').href = `https://wa.me/9647700024698?text=${encodeURIComponent(msg)}`;
       goTo('screen3');
     }
-    function openAdmin() {
+
+    async function openAdmin() {
+      await loadConfigFromServer();
       document.getElementById('adminPass').value = '';
       document.getElementById('rateInput').value = rate;
       document.getElementById('deliveryInput').value = delivery;
       document.getElementById('adminModal').classList.remove('hidden');
     }
     function closeAdmin() { document.getElementById('adminModal').classList.add('hidden'); }
-    function saveAdmin() {
-      if (document.getElementById('adminPass').value !== ADMIN_PASS) {
-        alert('كلمة المرور غير صحيحة');
-        return;
+
+    async function saveAdmin() {
+      const password = document.getElementById('adminPass').value;
+      const newRate = parseInt(document.getElementById('rateInput').value) || 1500;
+      const newDelivery = parseInt(document.getElementById('deliveryInput').value) || 5000;
+
+      const btn = document.getElementById('saveAdminBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password, rate: newRate, delivery: newDelivery })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          alert(data.error || 'كلمة المرور غير صحيحة');
+          btn.disabled = false;
+          btn.textContent = 'حفظ التعديلات';
+          return;
+        }
+        rate = data.config.rate;
+        delivery = data.config.delivery;
+        localStorage.setItem('kachona_rate', rate);
+        localStorage.setItem('kachona_delivery', delivery);
+        closeAdmin();
+        alert('تم الحفظ في السيرفر بنجاح!');
+      } catch {
+        alert('تعذر الاتصال بالسيرفر، جربي مرة ثانية.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ التعديلات';
       }
-      rate = parseInt(document.getElementById('rateInput').value) || 1500;
-      delivery = parseInt(document.getElementById('deliveryInput').value) || 5000;
-      localStorage.setItem('kachona_rate', rate);
-      localStorage.setItem('kachona_delivery', delivery);
-      closeAdmin();
-      alert('تم الحفظ بنجاح!');
     }
   </script>
 </body>
