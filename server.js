@@ -1,7 +1,10 @@
 import express from 'express';
-import fetch from 'node-fetch';
+import cors from 'cors';
 
 const app = express();
+
+app.use(cors({ origin: '*', methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders: ['Content-Type'] }));
+app.options('*', cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
@@ -12,27 +15,26 @@ let config = {
   delivery: Number(process.env.DEFAULT_DELIVERY) || 5000
 };
 
-// فك رابط المختصر (مثل onelink.shein.com) قدر الإمكان
 async function resolveUrl(url) {
   try {
-    const res = await fetch(url, { redirect: 'follow', timeout: 10000 });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(url, { redirect: 'follow', signal: controller.signal });
+    clearTimeout(timer);
     return res.url || url;
   } catch {
     return url;
   }
 }
 
-// نقطة فحص السيرفر
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, config });
 });
 
-// جلب الإعدادات العامة (بدون باسورد)
 app.get('/api/config', (req, res) => {
   res.json(config);
 });
 
-// تحديث الإعدادات محمية بكلمة المرور
 app.post('/api/config', (req, res) => {
   const { password, rate, delivery } = req.body || {};
   if (password !== ADMIN_PASS) {
@@ -43,7 +45,6 @@ app.post('/api/config', (req, res) => {
   return res.json({ ok: true, config });
 });
 
-// محاولة قراءة الرابط (ملاحظة: Shein غالباً تمنع السحب المباشر بدون جلسة/متصفح)
 app.post('/api/parse-cart', async (req, res) => {
   const { url } = req.body || {};
   if (!url || typeof url !== 'string') {
@@ -52,7 +53,6 @@ app.post('/api/parse-cart', async (req, res) => {
 
   const finalUrl = await resolveUrl(url.trim());
 
-  // هنا نرجّع حالة واضحة للواجهة: هل تم السحب أم تحتاج تأكيد/إدخال
   return res.json({
     ok: false,
     blockedOrDynamic: true,
