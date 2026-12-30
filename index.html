@@ -1,59 +1,323 @@
-<div class="input-group">
-  <label for="cartLink">الصق رابط سلتك</label>
-  <input type="text" id="cartLink" placeholder="https://onelink.shein.com/..." />
-</div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كچونة ستور | حاسبة سلة Shein</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-bg: #fff0f5;
+      --pink-main: #e91e63;
+      --pink-dark: #b0124a;
+      --gold: #d4af37;
+      --black: #1a1a1a;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #ffe4ee 0%, #fff7fa 55%, #ffffff 100%);
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--white);
+      border-radius: 26px;
+      padding: 30px 24px;
+      box-shadow: 0 18px 45px rgba(216, 27, 96, 0.14);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      position: relative;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #fff0f5;
+      border: 1px solid var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 25px; margin: 6px 0 10px; font-weight: 800; }
+    h2 { font-size: 21px; margin: 4px 0 16px; font-weight: 800; }
+    p.sub { color: #555; font-size: 14px; line-height: 1.75; margin: 0 0 22px; }
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f06292, #c2185b);
+      color: var(--white);
+      box-shadow: 0 8px 20px rgba(194, 24, 91, 0.25);
+    }
+    .btn-outline {
+      background: #fff8fb;
+      border: 1.5px solid #f48fb1;
+      color: var(--pink-dark);
+      margin-top: 10px;
+    }
+    .input-group { text-align: right; margin-bottom: 14px; }
+    .input-group label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid #f48fb1;
+      font-size: 14px;
+      background: #fff9fb;
+      outline: none;
+    }
+    .admin-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: #fff0f5;
+      border: 1px solid var(--gold);
+      border-radius: 11px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .result-box {
+      background: #fff8fb;
+      border: 1.5px dashed #f48fb1;
+      border-radius: 18px;
+      padding: 16px;
+      margin: 18px 0;
+      text-align: right;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #fce4ec;
+    }
+    .row:last-child { border-bottom: none; }
+    .row.total {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--pink-dark);
+      padding-top: 10px;
+      margin-top: 4px;
+      border-top: 1.5px solid #f8bbd0;
+    }
+    .heart-wrap { display: flex; justify-content: center; margin: 10px 0 16px; }
+    .heart-box {
+      position: relative;
+      width: 220px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .heart-box svg {
+      position: absolute;
+      width: 220px;
+      height: 195px;
+      inset: 0;
+      filter: drop-shadow(0 10px 20px rgba(216, 27, 96, 0.25));
+    }
+    .heart-text { position: relative; z-index: 2; color: #fff; margin-top: -12px; }
+    .heart-text span { display: block; font-size: 13px; font-weight: 600; }
+    .heart-text strong { display: block; font-size: 20px; font-weight: 800; margin-top: 3px; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .contact-box {
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wa { background: #25d366; }
+    .ig { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); }
+    .note { font-size: 12px; color: #777; margin-top: 12px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 22px;
+      padding: 22px;
+      border: 1.5px solid var(--gold);
+    }
+  </style>
+</head>
+<body>
 
-<div class="input-group">
-  <label for="manualTotal">سعر السلة بالدولار (أو الدينار الكويتي إن وُجد)</label>
-  <input type="number" id="manualTotal" step="0.01" placeholder="مثلاً: 25 (اتركه فارغ للتجربة)" />
-</div>
+  <div id="screen1" class="card">
+    <div class="badge">كچونة ستور | Kachona Store</div>
+    <h1>أهلاً وسهلاً بيكم في Shein</h1>
+    <p class="sub">احسبي سعر سلتج من ستور شي إن الكويتي بالدينار العراقي بكل سهولة مع توصيل لكل محافظات العراق.</p>
+    <button class="btn btn-primary" onclick="goTo('screen2')">متابعة</button>
+  </div>
 
-<button class="btn btn-primary" onclick="calculateCart()">احسب السعر</button>
+  <div id="screen2" class="card hidden">
+    <button class="admin-btn" onclick="openAdmin()">⚙️ إعدادات</button>
+    <div class="badge">كچونة ستور</div>
+    <h2>حاسبة سلة شي إن</h2>
 
-<div id="resultSection" class="hidden">
-  <div class="result-box">
-    <div class="row">
-      <span>سعر التصريف الحالي</span>
-      <strong id="showRate">1,500 د.ع</strong>
+    <div class="input-group">
+      <label for="cartLink">الصق رابط سلتك</label>
+      <input type="text" id="cartLink" placeholder="https://onelink.shein.com/..." />
     </div>
-    <div class="row">
-      <span>مجموع سعر القطع</span>
-      <strong id="showSubtotal">0 د.ع</strong>
+
+    <div class="input-group">
+      <label for="manualTotal">سعر السلة بالدولار (أو اتركه فارغ للتجربة)</label>
+      <input type="number" id="manualTotal" step="0.01" placeholder="مثلاً: 25" />
     </div>
-    <div class="row">
-      <span>التوصيل (لكل محافظات العراق)</span>
-      <strong id="showDelivery">5,000 د.ع</strong>
+
+    <button class="btn btn-primary" onclick="calculateCart()">احسب السعر</button>
+
+    <div id="resultSection" class="hidden">
+      <div class="result-box">
+        <div class="row"><span>سعر التصريف الحالي</span><strong id="showRate">1,500 د.ع</strong></div>
+        <div class="row"><span>مجموع سعر القطع</span><strong id="showSubtotal">0 د.ع</strong></div>
+        <div class="row"><span>التوصيل (لكل محافظات العراق)</span><strong id="showDelivery">5,000 د.ع</strong></div>
+        <div class="row total"><span>المجموع الكلي</span><strong id="showTotal">0 د.ع</strong></div>
+      </div>
+      <button class="btn btn-primary" onclick="confirmCart()">تثبيت السلة</button>
     </div>
-    <div class="row total">
-      <span>المجموع الكلي</span>
-      <strong id="showTotal">0 د.ع</strong>
+
+    <p class="note">يمكن تغيير سعر التصريف والتوصيل من زر الإعدادات بالأعلى.</p>
+  </div>
+
+  <div id="screen3" class="card hidden">
+    <div class="badge">كچونة ستور | تثبيت الطلب</div>
+    <h2>تفاصيل العربون</h2>
+
+    <div class="heart-wrap">
+      <div class="heart-box">
+        <svg viewBox="0 0 24 24" fill="#ec407a">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <div class="heart-text">
+          <span>العربون المطلوب =</span>
+          <strong id="depositAmount">15,000 د.ع</strong>
+        </div>
+      </div>
+    </div>
+
+    <p class="sub" id="depositNote">العربون 25% وبحد أدنى 15,000 د.ع.</p>
+
+    <div class="contact-grid">
+      <a id="waLink" class="contact-box wa" target="_blank" rel="noopener">تواصل واتساب</a>
+      <a href="https://www.instagram.com/kachona_store?gwpx=NjNjZHU0YXQ2dnM1&utm_source=qr" class="contact-box ig" target="_blank" rel="noopener">تواصل انستكرام</a>
+    </div>
+
+    <button class="btn btn-outline" onclick="goTo('screen2')">العودة لتعديل السلة</button>
+  </div>
+
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 style="margin-top:0;">إعدادات كچونة ستور</h2>
+      <div class="input-group">
+        <label>كلمة المرور (الافتراضية: 1234)</label>
+        <input type="password" id="adminPass" placeholder="1234" />
+      </div>
+      <div class="input-group">
+        <label>سعر التصريف (د.ع)</label>
+        <input type="number" id="rateInput" />
+      </div>
+      <div class="input-group">
+        <label>سعر التوصيل (د.ع)</label>
+        <input type="number" id="deliveryInput" />
+      </div>
+      <button class="btn btn-primary" onclick="saveAdmin()">حفظ التعديلات</button>
+      <button class="btn btn-outline" onclick="closeAdmin()">إلغاء</button>
     </div>
   </div>
 
-  <button class="btn btn-primary" onclick="confirmCart()">تثبيت السلة</button>
-</div>
+  <script>
+    let rate = parseInt(localStorage.getItem('kachona_rate')) || 1500;
+    let delivery = parseInt(localStorage.getItem('kachona_delivery')) || 5000;
+    let finalTotal = 0;
 
-<p class="note">ملاحظة: هذه النسخة تعمل مباشرة أونلاين وتحسب السعر فوراً حسب سعر التصريف اللي تحدده الإدارة من زر الإعدادات.</p>
-
-<div class="heart-wrap">
-  <div class="heart-svg">
-    <svg viewBox="0 0 24 24" fill="#f06292">
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-    </svg>
-    <div class="heart-text">
-      <span>العربون المطلوب =</span>
-      <strong id="depositAmount">15,000 د.ع</strong>
-    </div>
-  </div>
-</div>
-
-<p class="sub" id="depositNote">
-  العربون هو 25% من مجموع الطلب، وبشرط ما يقل عن 15,000 دينار.
-</p>
-
-<div class="contact-grid">
-  <a id="waLink" class="contact-box wa" target="_blank" rel="noopener">تواصل واتساب</a>
-  <a href="https://www.instagram.com/kachona_store?gwpx=NjNjZHU0YXQ2dnM1&utm_source=qr" class="contact-box ig" target="_blank" rel="noopener">تواصل انستكرام</a>
-</div>
-
-<button class="btn btn-outline" onclick="goTo('screen2')">العودة لتعديل السلة</button>
+    function formatIQD(num) {
+      return Math.round(num).toLocaleString('en-US') + ' د.ع';
+    }
+    function goTo(id) {
+      ['screen1', 'screen2', 'screen3'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+    }
+    function calculateCart() {
+      const link = document.getElementById('cartLink').value.trim();
+      let usd = parseFloat(document.getElementById('manualTotal').value);
+      if (!link && isNaN(usd)) {
+        alert('الصقي رابط سلتج أو اكتبي سعر السلة.');
+        return;
+      }
+      if (isNaN(usd) || usd <= 0) usd = 20;
+      const subtotal = usd * rate;
+      finalTotal = subtotal + delivery;
+      document.getElementById('showRate').textContent = formatIQD(rate);
+      document.getElementById('showSubtotal').textContent = formatIQD(subtotal);
+      document.getElementById('showDelivery').textContent = formatIQD(delivery);
+      document.getElementById('showTotal').textContent = formatIQD(finalTotal);
+      document.getElementById('resultSection').classList.remove('hidden');
+    }
+    function confirmCart() {
+      const link = document.getElementById('cartLink').value.trim() || 'لم يُرفق رابط';
+      const deposit = Math.max(15000, Math.round(finalTotal * 0.25));
+      document.getElementById('depositAmount').textContent = formatIQD(deposit);
+      document.getElementById('depositNote').textContent =
+        `المجموع الكلي: ${formatIQD(finalTotal)} — العربون المطلوب: ${formatIQD(deposit)}`;
+      const msg = `مرحباً كچونة ستور، أريد تثبيت سلة Shein:\nالرابط: ${link}\nالمجموع الكلي: ${formatIQD(finalTotal)}\nالعربون المطلوب: ${formatIQD(deposit)}`;
+      document.getElementById('waLink').href = `https://wa.me/9647700024698?text=${encodeURIComponent(msg)}`;
+      goTo('screen3');
+    }
+    function openAdmin() {
+      document.getElementById('rateInput').value = rate;
+      document.getElementById('deliveryInput').value = delivery;
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+    function closeAdmin() { document.getElementById('adminModal').classList.add('hidden'); }
+    function saveAdmin() {
+      if (document.getElementById('adminPass').value !== '1234') {
+        alert('كلمة المرور غير صحيحة');
+        return;
+      }
+      rate = parseInt(document.getElementById('rateInput').value) || 1500;
+      delivery = parseInt(document.getElementById('deliveryInput').value) || 5000;
+      localStorage.setItem('kachona_rate', rate);
+      localStorage.setItem('kachona_delivery', delivery);
+      closeAdmin();
+      alert('تم الحفظ بنجاح!');
+    }
+  </script>
+</body>
+</html>
