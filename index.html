@@ -291,12 +291,11 @@
   </div>
 
   <script>
-    // هذه الأرقام الافتراضية التي يراها كل الزبائن
+    const ADMIN_PASS = 'Moga2001Moga';
     let rate = parseInt(localStorage.getItem('kachona_rate')) || 1500;
     let delivery = parseInt(localStorage.getItem('kachona_delivery')) || 5000;
     let finalTotal = 0;
 
-    // عداد الضغط السري على اسم المتجر (5 ضغطات)
     let tapCount = 0;
     let tapTimer = null;
     function secretTap() {
@@ -309,7 +308,6 @@
       }
     }
 
-    // فتح الإعدادات تلقائياً عند إضافة ?admin=1 للرابط
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       if (params.get('admin') === '1') {
@@ -391,13 +389,14 @@
       goTo('screen3');
     }
     function openAdmin() {
+      document.getElementById('adminPass').value = '';
       document.getElementById('rateInput').value = rate;
       document.getElementById('deliveryInput').value = delivery;
       document.getElementById('adminModal').classList.remove('hidden');
     }
     function closeAdmin() { document.getElementById('adminModal').classList.add('hidden'); }
     function saveAdmin() {
-      if (document.getElementById('adminPass').value !== '1234') {
+      if (document.getElementById('adminPass').value !== ADMIN_PASS) {
         alert('كلمة المرور غير صحيحة');
         return;
       }
