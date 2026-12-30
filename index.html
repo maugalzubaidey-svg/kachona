@@ -27,10 +27,10 @@
     }
     .card {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       background: var(--white);
       border-radius: 26px;
-      padding: 30px 24px;
+      padding: 30px 22px;
       box-shadow: 0 18px 45px rgba(216, 27, 96, 0.14);
       border: 1.5px solid rgba(212, 175, 55, 0.45);
       position: relative;
@@ -97,12 +97,53 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .count-banner {
+      background: #fff0f5;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin: 16px 0 12px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--pink-dark);
+    }
+    .count-banner small {
+      display: block;
+      font-weight: 500;
+      font-size: 12px;
+      color: #666;
+      margin-top: 2px;
+    }
+    .items-list {
+      max-height: 260px;
+      overflow-y: auto;
+      background: #fff9fb;
+      border: 1px solid #f8bbd0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      text-align: right;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px dashed #f48fb1;
+      font-size: 13.5px;
+      gap: 10px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-info { flex: 1; }
+    .item-name { font-weight: 700; color: var(--black); display: block; }
+    .item-qty { font-size: 12px; color: #777; }
+    .item-price { font-weight: 800; color: var(--pink-dark); white-space: nowrap; }
     .result-box {
       background: #fff8fb;
       border: 1.5px dashed #f48fb1;
       border-radius: 18px;
-      padding: 16px;
-      margin: 18px 0;
+      padding: 14px 16px;
+      margin: 10px 0 16px;
       text-align: right;
     }
     .row {
@@ -195,20 +236,23 @@
       <input type="text" id="cartLink" placeholder="https://onelink.shein.com/..." />
     </div>
 
-    <div class="input-group">
-      <label for="manualTotal">سعر السلة بالدولار (أو اتركه فارغ للتجربة)</label>
-      <input type="number" id="manualTotal" step="0.01" placeholder="مثلاً: 25" />
-    </div>
-
     <button class="btn btn-primary" onclick="calculateCart()">احسب السعر</button>
 
     <div id="resultSection" class="hidden">
+      <div class="count-banner">
+        عدد القطع: <span id="itemsCount">0</span> قطعة
+        <small>إذا يوجد تكرار لقطعة معينة يتم تكرارها وعرضها هنا</small>
+      </div>
+
+      <div class="items-list" id="itemsList"></div>
+
       <div class="result-box">
         <div class="row"><span>سعر التصريف الحالي</span><strong id="showRate">1,500 د.ع</strong></div>
         <div class="row"><span>مجموع سعر القطع</span><strong id="showSubtotal">0 د.ع</strong></div>
         <div class="row"><span>التوصيل (لكل محافظات العراق)</span><strong id="showDelivery">5,000 د.ع</strong></div>
         <div class="row total"><span>المجموع الكلي</span><strong id="showTotal">0 د.ع</strong></div>
       </div>
+
       <button class="btn btn-primary" onclick="confirmCart()">تثبيت السلة</button>
     </div>
 
@@ -266,6 +310,28 @@
     let delivery = parseInt(localStorage.getItem('kachona_delivery')) || 5000;
     let finalTotal = 0;
 
+    // بيانات تجريبية (18 قطعة) لعرض شكل القائمة حتى يتم ربط السحب الحقيقي من السيرفر
+    const sampleItems = [
+      { name: 'قطعة 1 - جاكيت جلد نسائي', priceUsd: 18.0 },
+      { name: 'قطعة 2 - طقم إكسسوارات ذهبي', priceUsd: 5.5 },
+      { name: 'قطعة 3 - قبعة صوف (بيج)', priceUsd: 4.0 },
+      { name: 'قطعة 4 - قبعة صوف (أسود) - مكرر', priceUsd: 4.0 },
+      { name: 'قطعة 5 - بليزر أسود رسمي', priceUsd: 21.0 },
+      { name: 'قطعة 6 - علبة عطر زجاجية مزخرفة', priceUsd: 6.5 },
+      { name: 'قطعة 7 - علبة عطر زجاجية مزخرفة - مكرر', priceUsd: 6.5 },
+      { name: 'قطعة 8 - خاتم لؤلؤ أبيض', priceUsd: 2.5 },
+      { name: 'قطعة 9 - مشبك شعر وردي', priceUsd: 1.5 },
+      { name: 'قطعة 10 - مشبك شعر وردي - مكرر', priceUsd: 1.5 },
+      { name: 'قطعة 11 - تيشيرت قطني أبيض', priceUsd: 7.0 },
+      { name: 'قطعة 12 - بنطلون جينز واسع', priceUsd: 15.0 },
+      { name: 'قطعة 13 - حقيبة يد صغيرة', priceUsd: 9.0 },
+      { name: 'قطعة 14 - نظارة شمسية كلاسيك', priceUsd: 3.5 },
+      { name: 'قطعة 15 - سوار يد فضي', priceUsd: 2.0 },
+      { name: 'قطعة 16 - جوارب قطنية (طقم)', priceUsd: 3.0 },
+      { name: 'قطعة 17 - فرش مكياج ناعمة', priceUsd: 4.5 },
+      { name: 'قطعة 18 - ملمع شفاه وردي', priceUsd: 2.5 }
+    ];
+
     function formatIQD(num) {
       return Math.round(num).toLocaleString('en-US') + ' د.ع';
     }
@@ -276,14 +342,33 @@
     }
     function calculateCart() {
       const link = document.getElementById('cartLink').value.trim();
-      let usd = parseFloat(document.getElementById('manualTotal').value);
-      if (!link && isNaN(usd)) {
-        alert('الصقي رابط سلتج أو اكتبي سعر السلة.');
+      if (!link) {
+        alert('الصقي رابط سلتج أولاً.');
         return;
       }
-      if (isNaN(usd) || usd <= 0) usd = 20;
-      const subtotal = usd * rate;
+
+      const listEl = document.getElementById('itemsList');
+      listEl.innerHTML = '';
+      let subtotal = 0;
+
+      sampleItems.forEach((item, idx) => {
+        const priceIqd = item.priceUsd * rate;
+        subtotal += priceIqd;
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <div class="item-info">
+            <span class="item-name">${item.name}</span>
+            <span class="item-qty">#${idx + 1}</span>
+          </div>
+          <div class="item-price">${formatIQD(priceIqd)}</div>
+        `;
+        listEl.appendChild(row);
+      });
+
       finalTotal = subtotal + delivery;
+
+      document.getElementById('itemsCount').textContent = sampleItems.length;
       document.getElementById('showRate').textContent = formatIQD(rate);
       document.getElementById('showSubtotal').textContent = formatIQD(subtotal);
       document.getElementById('showDelivery').textContent = formatIQD(delivery);
@@ -295,8 +380,8 @@
       const deposit = Math.max(15000, Math.round(finalTotal * 0.25));
       document.getElementById('depositAmount').textContent = formatIQD(deposit);
       document.getElementById('depositNote').textContent =
-        `المجموع الكلي: ${formatIQD(finalTotal)} — العربون المطلوب: ${formatIQD(deposit)}`;
-      const msg = `مرحباً كچونة ستور، أريد تثبيت سلة Shein:\nالرابط: ${link}\nالمجموع الكلي: ${formatIQD(finalTotal)}\nالعربون المطلوب: ${formatIQD(deposit)}`;
+        `عدد القطع: ${sampleItems.length} — المجموع الكلي: ${formatIQD(finalTotal)} — العربون المطلوب: ${formatIQD(deposit)}`;
+      const msg = `مرحباً كچونة ستور، أريد تثبيت سلة Shein:\nالرابط: ${link}\nعدد القطع: ${sampleItems.length}\nالمجموع الكلي: ${formatIQD(finalTotal)}\nالعربون المطلوب: ${formatIQD(deposit)}`;
       document.getElementById('waLink').href = `https://wa.me/9647700024698?text=${encodeURIComponent(msg)}`;
       goTo('screen3');
     }
